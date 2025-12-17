@@ -1,0 +1,64 @@
+
+    /* ---------- OOP CONCEPT ---------- */
+    class Product {
+      constructor(name, price) {
+        this.name = name;
+        this.price = price;
+      }
+    }
+
+    class CartItem extends Product {
+      constructor(name, price) {
+        super(name, price);
+        this.quantity = 1;
+      }
+    }
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function addToCart(name, price) {
+      let item = cart.find(p => p.name === name);
+
+      if (item) {
+        item.quantity++;
+      } else {
+        cart.push(new CartItem(name, price));
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+      displayCart();
+    }
+
+    function displayCart() {
+      const cartList = document.getElementById("cartList");
+      const totalEl = document.getElementById("total");
+
+      cartList.innerHTML = "";
+      let total = 0;
+
+      cart.forEach(item => {
+        total += item.price * item.quantity;
+        cartList.innerHTML += `
+          <li>
+            ${item.name} (x${item.quantity}) - ₹${item.price * item.quantity}
+          </li>
+        `;
+      });
+       totalEl.innerText = total;
+    }
+
+    displayCart();
+
+    /* ---------- THEME SWITCH ---------- */
+    const themeBtn = document.getElementById("themeBtn");
+
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme",
+        document.body.classList.contains("dark") ? "dark" : "light"
+      );
+    });
+
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+    }
